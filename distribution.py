@@ -448,6 +448,18 @@ class DistributionLine(ModelSQL, ModelView):
             return self.move.distribution.state
         return 'draft'
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.location:
+            parts.append(self.location.rec_name)
+        if self.quantity is not None:
+            parts.append(str(self.quantity))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('location.rec_name', *clause[1:])]
+
 
 class Move(metaclass=PoolMeta):
     __name__ = 'stock.move'
